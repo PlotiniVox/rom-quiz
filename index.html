@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rom-Quiz: Epochen & Monumente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #764ba2;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        
+        .score {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 1.2em;
+            color: #333;
+        }
+        
+        .question-container {
+            margin-bottom: 30px;
+        }
+        
+        .question {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            background: #f8f8f8;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            font-size: 1.05em;
+        }
+        
+        .option:hover {
+            background: #e8e8e8;
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: #e8eeff;
+        }
+        
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1em;
+            display: none;
+        }
+        
+        .feedback.show {
+            display: block;
+        }
+        
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+        
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn-check {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-check:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-check:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-next {
+            background: #28a745;
+            color: white;
+            display: none;
+        }
+        
+        .btn-next:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+        
+        .btn-next.show {
+            display: block;
+        }
+        
+        .final-score {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+        
+        .final-score.show {
+            display: block;
+        }
+        
+        .final-score h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+        
+        .final-score p {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .btn-restart {
+            background: #764ba2;
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-restart:hover {
+            background: #5d3a7f;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏛️ Rom-Quiz 2026</h1>
+        <div class="subtitle">Epochen & Monumente</div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        
+        <div class="score" id="score">Frage 1 von 30 | Punkte: 0</div>
+        
+        <div id="quiz-container">
+            <div class="question-container">
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            
+            <div class="buttons">
+                <button class="btn btn-check" id="check-btn">Antwort prüfen</button>
+                <button class="btn btn-next" id="next-btn">Nächste Frage</button>
+            </div>
+        </div>
+        
+        <div class="final-score" id="final-score">
+            <h2>Quiz beendet! 🎉</h2>
+            <p id="final-text"></p>
+            <button class="btn-restart" onclick="restartQuiz()">Nochmal spielen</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "In welche Epoche gehört das Kolosseum?",
+                options: ["Republik", "Augusteische Zeit", "Flavische Dynastie", "Adoptivkaiser"],
+                correct: 2,
+                explanation: "Das Kolosseum wurde 70-80 n.Chr. unter Vespasian und Titus (Flavier) erbaut."
+            },
+            {
+                question: "Welche Inschrift steht auf der Pantheon-Fassade?",
+                options: [
+                    "SENATVS POPVLVSQVE ROMANVS",
+                    "M·AGRIPPA·L·F·COS·TERTIVM·FECIT",
+                    "IMP·T·CAES·VESPASIANVS·AVG",
+                    "INSTINCTV DIVINITATIS"
+                ],
+                correct: 1,
+                explanation: "Die Inschrift nennt Marcus Agrippa als Erbauer im dritten Konsulat - obwohl der heutige Bau von Hadrian stammt!"
+            },
+            {
+                question: "Wann wurde die Via Appia begonnen?",
+                options: ["509 v.Chr.", "312 v.Chr.", "27 v.Chr.", "80 n.Chr."],
+                correct: 1,
+                explanation: "Die Via Appia, die 'Königin der Straßen', wurde 312 v.Chr. in der republikanischen Zeit begonnen."
+            },
+            {
+                question: "Was bedeutet 'L·F' in der Pantheon-Inschrift 'M·AGRIPPA·L·F·COS·TERTIVM·FECIT'?",
+                options: [
+                    "Lucius Filius (Sohn des Lucius)",
+                    "Legatus Fortunae (Gesandter des Glücks)",
+                    "Libertus Felix (glücklicher Freigelassener)",
+                    "Locus Fecit (am Ort gemacht)"
+                ],
+                correct: 0,
+                explanation: "L·F = Lucii Filius = 'Sohn des Lucius'. Marcus Agrippa war der Sohn eines Lucius Agrippa."
+            },
+            {
+                question: "Welcher Kaiser ließ die Ara Pacis errichten?",
+                options: ["Julius Caesar", "Augustus", "Trajan", "Konstantin"],
+                correct: 1,
+                explanation: "Die Ara Pacis (13-9 v.Chr.) war der Friedensaltar des Augustus zur Feier der Pax Augusta."
+            },
+            {
+                question: "Was bedeutet die Inschrift 'D·M·S' in den Katakomben?",
+                options: [
+                    "Deo Maximo Sacrum",
+                    "Dis Manibus Sacrum",
+                    "Domino Meo Sacrum",
+                    "Deus Meus Salvator"
+                ],
+                correct: 1,
+                explanation: "'Dis Manibus Sacrum' = 'Den Totengöttern geweiht' - eine römische Grabformel, auch von Christen übernommen."
+            },
+            {
+                question: "In welchem Zeitraum regierten die Adoptivkaiser?",
+                options: ["27 v.Chr.–14 n.Chr.", "69–96 n.Chr.", "96–192 n.Chr.", "193–235 n.Chr."],
+                correct: 2,
+                explanation: "Die Adoptivkaiser (Nerva, Trajan, Hadrian, Antoninus Pius, Mark Aurel) regierten 96-192 n.Chr."
+            },
+            {
+                question: "Welches Monument besuchst du am Samstag NICHT?",
+                options: ["Pantheon", "Forum Romanum", "Kolosseum", "Titusbogen"],
+                correct: 2,
+                explanation: "Das Kolosseum ist für Sonntag geplant (optional), nicht für Samstag."
+            },
+            {
+                question: "Wer erbaute das heutige Pantheon tatsächlich (nicht nach Inschrift)?",
+                options: ["Marcus Agrippa", "Hadrian", "Trajan", "Augustus"],
+                correct: 1,
+                explanation: "Hadrian ließ 118-128 n.Chr. das Pantheon neu errichten, behielt aber die Agrippa-Inschrift bei."
+            },
+            {
+                question: "Wann wurde der Konstantinsbogen errichtet?",
+                options: ["306 n.Chr.", "312 n.Chr.", "315 n.Chr.", "325 n.Chr."],
+                correct: 2,
+                explanation: "Der Konstantinsbogen wurde 315 n.Chr. zur Erinnerung an den Sieg an der Milvischen Brücke (312 n.Chr.) errichtet."
+            },
+            {
+                question: "Was bezeichnet 'SPQR'?",
+                options: [
+                    "Senatus Populusque Romanus",
+                    "Sanctus Petrus Quirinus Romanus",
+                    "Senatus Pax Quieta Romana",
+                    "Sacra Potestate Quiritium Romana"
+                ],
+                correct: 0,
+                explanation: "'Senatus Populusque Romanus' = 'Senat und Volk von Rom' - das Symbol der römischen Republik."
+            },
+            {
+                question: "Welche Epoche ist im Programm NICHT durch ein Monument vertreten?",
+                options: ["Königszeit", "Republik", "Soldatenkaiser (235-284 n.Chr.)", "Spätantike"],
+                correct: 2,
+                explanation: "Die Soldatenkaiser zwischen den Severern und Konstantin fehlen im Programm."
+            },
+            {
+                question: "Wann erreichte das Römische Reich seine größte Ausdehnung?",
+                options: ["Unter Augustus (14 n.Chr.)", "Unter Trajan (117 n.Chr.)", "Unter Hadrian (138 n.Chr.)", "Unter Konstantin (337 n.Chr.)"],
+                correct: 1,
+                explanation: "Unter Trajan (117 n.Chr.) erreichte das Reich seine größte Ausdehnung nach der Eroberung Dakiens und Mesopotamiens."
+            },
+            {
+                question: "Was zeigt das Relief am Titusbogen?",
+                options: [
+                    "Den Triumph über Karthago",
+                    "Die Eroberung Dakiens",
+                    "Den Raub der Menora aus Jerusalem",
+                    "Die Schlacht von Actium"
+                ],
+                correct: 2,
+                explanation: "Das Relief zeigt den Triumphzug mit der siebenarmigen Menora aus dem Jerusalemer Tempel nach der Eroberung 70 n.Chr."
+            },
+            {
+                question: "Welche Form hat das griechische Wort für Pantheon?",
+                options: ["πάνθεων", "πάνθειον", "πανθέων", "πανθέος"],
+                correct: 1,
+                explanation: "πάνθειον (pantheion) mit Iota ist korrekt - Neutrum von πάνθειος ('allen Göttern geweiht')."
+            },
+            {
+                question: "Was besuchst du am Dienstag auf der Via Appia?",
+                options: [
+                    "Kolosseum und Pantheon",
+                    "Katakombe San Sebastiano und Mausoleum der Metella",
+                    "Forum Romanum und Palatin",
+                    "Petersdom und Vatikanische Museen"
+                ],
+                correct: 1,
+                explanation: "Am Dienstag steht die Via Appia mit der Katakombe San Sebastiano und dem Mausoleum der Metella auf dem Programm - plus die Caracalla-Thermen."
+            },
+            {
+                question: "Wann wurden die Caracalla-Thermen erbaut?",
+                options: ["80-96 n.Chr.", "118-128 n.Chr.", "212-216 n.Chr.", "315 n.Chr."],
+                correct: 2,
+                explanation: "Die Caracalla-Thermen wurden 212-216 n.Chr. unter Kaiser Caracalla (Severische Dynastie) erbaut."
+            },
+            {
+                question: "Welches Bauwerk stammt NICHT aus der augusteischen Zeit?",
+                options: ["Ara Pacis", "Mausoleum des Augustus", "Pantheon", "Ausbau des Circus Maximus"],
+                correct: 2,
+                explanation: "Das Pantheon in seiner heutigen Form stammt von Hadrian (118-128 n.Chr.), nicht von Augustus."
+            },
+            {
+                question: "Was bedeutet 'INSTINCTV DIVINITATIS' auf dem Konstantinsbogen?",
+                options: [
+                    "Durch göttliches Recht",
+                    "Durch göttliche Eingebung",
+                    "Im Namen der Götter",
+                    "Mit göttlicher Kraft"
+                ],
+                correct: 1,
+                explanation: "'Instinctu divinitatis' = 'durch göttliche Eingebung'. Eine bewusst vage Formulierung, die sowohl Christen als auch Heiden ansprechen sollte."
+            },
+            {
+                question: "Welcher römische Historiker beschrieb den Namen 'Pantheon' und seine Bedeutung?",
+                options: ["Tacitus", "Livius", "Cassius Dio", "Sueton"],
+                correct: 2,
+                explanation: "Cassius Dio (ca. 150-235 n.Chr.) erklärte in seiner Römischen Geschichte die Bedeutung des Namens Pantheon."
+            },
+            {
+                question: "Wie viele Personen konnten die Caracalla-Thermen gleichzeitig aufnehmen?",
+                options: ["Etwa 400", "Etwa 800", "Über 1600", "Über 3000"],
+                correct: 2,
+                explanation: "Die Caracalla-Thermen boten Platz für über 1600 Badegäste gleichzeitig - ein monumentaler Komplex mit frigidarium, tepidarium und caldarium."
+            },
+            {
+                question: "In welchem Jahrhundert wurde Santa Maria Maggiore erbaut?",
+                options: ["2. Jahrhundert", "3. Jahrhundert", "5. Jahrhundert", "6. Jahrhundert"],
+                correct: 2,
+                explanation: "Santa Maria Maggiore wurde 432-440 n.Chr. im 5. Jahrhundert als frühchristliche Basilika erbaut."
+            },
+            {
+                question: "Was ist die korrekte chronologische Reihenfolge dieser Bauten?",
+                options: [
+                    "Kolosseum → Pantheon → Caracalla-Thermen → Konstantinsbogen",
+                    "Pantheon → Kolosseum → Konstantinsbogen → Caracalla-Thermen",
+                    "Kolosseum → Konstantinsbogen → Pantheon → Caracalla-Thermen",
+                    "Caracalla-Thermen → Pantheon → Kolosseum → Konstantinsbogen"
+                ],
+                correct: 0,
+                explanation: "Kolosseum (70-80) → Pantheon (118-128) → Caracalla-Thermen (212-216) → Konstantinsbogen (315)."
+            },
+            {
+                question: "Welches Ereignis markiert den Beginn der römischen Republik?",
+                options: [
+                    "Die Gründung Roms 753 v.Chr.",
+                    "Die Vertreibung der Könige 509 v.Chr.",
+                    "Die Ständekämpfe 494 v.Chr.",
+                    "Die Eroberung Italiens 272 v.Chr."
+                ],
+                correct: 1,
+                explanation: "509 v.Chr. wurden die etruskischen Könige vertrieben und die Republik ausgerufen - res publica statt Monarchie."
+            },
+            {
+                question: "Was bedeutet 'COS·TERTIVM' in der Pantheon-Inschrift?",
+                options: [
+                    "Im dritten Konsulat",
+                    "Zum dritten Mal Konsul",
+                    "Drei Konsuln zusammen",
+                    "Dritter Kostenträger"
+                ],
+                correct: 0,
+                explanation: "'Consul tertium' = 'im dritten Konsulat'. Agrippa war dreimal Konsul (37, 28, 27 v.Chr.)."
+            },
+            {
+                question: "Welcher flavische Kaiser vollendete das Kolosseum?",
+                options: ["Vespasian", "Titus", "Domitian", "Nerva"],
+                correct: 1,
+                explanation: "Vespasian begann 70 n.Chr. den Bau, sein Sohn Titus vollendete und weihte das Kolosseum 80 n.Chr. ein."
+            },
+            {
+                question: "Wo liegt das Mausoleum der Metella?",
+                options: ["Am Forum Romanum", "Auf dem Palatin", "An der Via Appia", "Beim Pantheon"],
+                correct: 2,
+                explanation: "Das Mausoleum der Metella (ca. 50 v.Chr.) liegt direkt an der Via Appia, etwa 3 km außerhalb der Stadtmauern."
+            },
+            {
+                question: "Was war die Piazza Navona ursprünglich?",
+                options: ["Ein Forum", "Das Stadion des Domitian", "Ein Amphitheater", "Eine Thermenanlage"],
+                correct: 1,
+                explanation: "Die Piazza Navona folgt der Form des Domitian-Stadions (86 n.Chr.), das für athletische Wettkämpfe genutzt wurde."
+            },
+            {
+                question: "Welche christliche Formel findet man häufig in den Katakomben neben D·M·S?",
+                options: ["INRI", "IN PACE", "AMEN", "FIDES"],
+                correct: 1,
+                explanation: "'In pace' (in Frieden) ist eine häufige christliche Grabformel neben dem Christogramm ☧ und dem Ichthys-Symbol."
+            },
+            {
+                question: "Wann fand die Schlacht an der Milvischen Brücke statt, die auf dem Konstantinsbogen gefeiert wird?",
+                options: ["306 n.Chr.", "310 n.Chr.", "312 n.Chr.", "315 n.Chr."],
+                correct: 2,
+                explanation: "312 n.Chr. besiegte Konstantin seinen Rivalen Maxentius an der Milvischen Brücke. Der Triumphbogen wurde 315 n.Chr. errichtet."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question').textContent = q.question;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = option;
+                div.onclick = () => selectOption(index);
+                optionsContainer.appendChild(div);
+            });
+            
+            document.getElementById('feedback').classList.remove('show');
+            document.getElementById('check-btn').disabled = true;
+            document.getElementById('next-btn').classList.remove('show');
+            
+            updateScore();
+            updateProgress();
+        }
+
+        function selectOption(index) {
+            if (document.getElementById('check-btn').disabled === false && 
+                document.querySelector('.option.correct')) {
+                return;
+            }
+            
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            document.querySelectorAll('.option')[index].classList.add('selected');
+            selectedAnswer = index;
+            document.getElementById('check-btn').disabled = false;
+        }
+
+        function checkAnswer() {
+            if (selectedAnswer === null) return;
+            
+            const q = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            
+            options.forEach(opt => opt.classList.add('disabled'));
+            
+            if (selectedAnswer === q.correct) {
+                options[selectedAnswer].classList.add('correct');
+                feedback.className = 'feedback correct show';
+                feedback.textContent = '✓ Richtig! ' + q.explanation;
+                score++;
+            } else {
+                options[selectedAnswer].classList.add('incorrect');
+                options[q.correct].classList.add('correct');
+                feedback.className = 'feedback incorrect show';
+                feedback.textContent = '✗ Falsch. ' + q.explanation;
+            }
+            
+            document.getElementById('check-btn').style.display = 'none';
+            document.getElementById('next-btn').classList.add('show');
+            updateScore();
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            selectedAnswer = null;
+            
+            if (currentQuestion >= questions.length) {
+                showFinalScore();
+            } else {
+                document.getElementById('check-btn').style.display = 'block';
+                loadQuestion();
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = 
+                `Frage ${currentQuestion + 1} von ${questions.length} | Punkte: ${score}`;
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        function showFinalScore() {
+            document.getElementById('quiz-container').style.display = 'none';
+            const finalScore = document.getElementById('final-score');
+            finalScore.classList.add('show');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            let message = '';
+            
+            if (percentage === 100) {
+                message = '🏆 Perfekt! Du bist bereit für Rom!';
+            } else if (percentage >= 80) {
+                message = '🌟 Sehr gut! Du kennst dich schon super aus!';
+            } else if (percentage >= 60) {
+                message = '👍 Gut gemacht! Noch etwas üben, dann passt es.';
+            } else {
+                message = '📚 Schau dir die Epochentabelle nochmal an!';
+            }
+            
+            document.getElementById('final-text').innerHTML = 
+                `Du hast <strong>${score} von ${questions.length}</strong> Fragen richtig beantwortet.<br>(${percentage}%)<br><br>${message}`;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            document.getElementById('quiz-container').style.display = 'block';
+            document.getElementById('final-score').classList.remove('show');
+            document.getElementById('check-btn').style.display = 'block';
+            document.getElementById('check-btn').disabled = true;
+            document.getElementById('next-btn').classList.remove('show');
+            loadQuestion();
+        }
+
+        document.getElementById('check-btn').addEventListener('click', checkAnswer);
+        document.getElementById('next-btn').addEventListener('click', nextQuestion);
+
+        // Start quiz
+        loadQuestion();
+    </script>
+</body>
+</html>
